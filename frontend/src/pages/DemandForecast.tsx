@@ -16,9 +16,19 @@ import {
   Alert,
   Card,
   CardContent,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  IconButton,
   Grid,
 } from '@mui/material';
-import { Refresh as RefreshIcon, TrendingUp as TrendingUpIcon } from '@mui/icons-material';
+import {
+  Refresh as RefreshIcon,
+  TrendingUp as TrendingUpIcon,
+  ShowChart as ShowChartIcon,
+  Close as CloseIcon,
+  BarChart as BarChartIcon,
+} from '@mui/icons-material';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -31,6 +41,7 @@ import {
   Legend,
 } from 'chart.js';
 import type { ChartOptions } from 'chart.js';
+import zoomPlugin from 'chartjs-plugin-zoom';
 import { demandForecastAPI, productsAPI } from '../services/api';
 import type { DemandForecast } from '../types';
 
@@ -42,7 +53,8 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  zoomPlugin
 );
 
 const DemandForecastPage: React.FC = () => {
@@ -52,6 +64,10 @@ const DemandForecastPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  
+  // Chart dialog states
+  const [demandChartOpen, setDemandChartOpen] = useState(false);
+  const [priceChartOpen, setPriceChartOpen] = useState(false);
 
   useEffect(() => {
     fetchForecasts();
@@ -126,9 +142,9 @@ const DemandForecastPage: React.FC = () => {
       },
       title: {
         display: true,
-        text: 'Demand Forecast vs Units Sold',
+        text: 'Demand Forecast vs Units Sold (Scroll to zoom, drag to pan)',
         font: {
-          size: 16,
+          size: 18,
           weight: 'bold',
         },
       },
@@ -144,6 +160,25 @@ const DemandForecastPage: React.FC = () => {
             }
             return label;
           },
+        },
+      },
+      zoom: {
+        zoom: {
+          wheel: {
+            enabled: true,
+          },
+          pinch: {
+            enabled: true,
+          },
+          mode: 'xy',
+        },
+        pan: {
+          enabled: true,
+          mode: 'xy',
+        },
+        limits: {
+          y: { min: 0, max: 'original' },
+          x: { min: 'original', max: 'original' },
         },
       },
     },
@@ -195,10 +230,30 @@ const DemandForecastPage: React.FC = () => {
       },
       title: {
         display: true,
-        text: 'Selling Price vs Demand Forecast',
+        text: 'Selling Price vs Demand Forecast (Scroll to zoom, drag to pan)',
         font: {
-          size: 16,
+          size: 18,
           weight: 'bold',
+        },
+      },
+      zoom: {
+        zoom: {
+          wheel: {
+            enabled: true,
+          },
+          pinch: {
+            enabled: true,
+          },
+          mode: 'xy',
+        },
+        pan: {
+          enabled: true,
+          mode: 'xy',
+        },
+        limits: {
+          y: { min: 0, max: 'original' },
+          y1: { min: 0, max: 'original' },
+          x: { min: 'original', max: 'original' },
         },
       },
     },
@@ -269,23 +324,82 @@ const DemandForecastPage: React.FC = () => {
         </Box>
       ) : (
         <>
-          {/* Charts */}
+          {/* Chart Buttons */}
           <Grid container spacing={3} sx={{ mb: 3 }}>
-            <Grid item xs={12} lg={6}>
-              <Card>
+            <Grid item xs={12} md={6}>
+              <Card
+                sx={{
+                  cursor: 'pointer',
+                  transition: 'all 0.3s',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: 6,
+                  },
+                }}
+                onClick={() => setDemandChartOpen(true)}
+              >
                 <CardContent>
-                  <Box sx={{ height: 400 }}>
-                    <Line data={chartData} options={chartOptions} />
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                    <ShowChartIcon sx={{ fontSize: 40, color: 'primary.main', mr: 2 }} />
+                    <Box>
+                      <Typography variant="h6" fontWeight="bold">
+                        Demand Forecast Analysis
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        View demand forecast vs units sold
+                      </Typography>
+                    </Box>
                   </Box>
+                  <Button
+                    variant="outlined"
+                    fullWidth
+                    startIcon={<ShowChartIcon />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDemandChartOpen(true);
+                    }}
+                  >
+                    Open Chart
+                  </Button>
                 </CardContent>
               </Card>
             </Grid>
-            <Grid item xs={12} lg={6}>
-              <Card>
+
+            <Grid item xs={12} md={6}>
+              <Card
+                sx={{
+                  cursor: 'pointer',
+                  transition: 'all 0.3s',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: 6,
+                  },
+                }}
+                onClick={() => setPriceChartOpen(true)}
+              >
                 <CardContent>
-                  <Box sx={{ height: 400 }}>
-                    <Line data={priceVsDemandData} options={priceVsDemandOptions} />
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                    <BarChartIcon sx={{ fontSize: 40, color: 'secondary.main', mr: 2 }} />
+                    <Box>
+                      <Typography variant="h6" fontWeight="bold">
+                        Price vs Demand Analysis
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        View selling price vs demand forecast
+                      </Typography>
+                    </Box>
                   </Box>
+                  <Button
+                    variant="outlined"
+                    fullWidth
+                    startIcon={<BarChartIcon />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPriceChartOpen(true);
+                    }}
+                  >
+                    Open Chart
+                  </Button>
                 </CardContent>
               </Card>
             </Grid>
@@ -346,6 +460,54 @@ const DemandForecastPage: React.FC = () => {
           </TableContainer>
         </>
       )}
+
+      {/* Demand Forecast Chart Dialog */}
+      <Dialog
+        open={demandChartOpen}
+        onClose={() => setDemandChartOpen(false)}
+        maxWidth="lg"
+        fullWidth
+      >
+        <DialogTitle>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="h6" fontWeight="bold">
+              Demand Forecast Analysis
+            </Typography>
+            <IconButton onClick={() => setDemandChartOpen(false)}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ height: 500, pt: 2 }}>
+            <Line data={chartData} options={chartOptions} />
+          </Box>
+        </DialogContent>
+      </Dialog>
+
+      {/* Price vs Demand Chart Dialog */}
+      <Dialog
+        open={priceChartOpen}
+        onClose={() => setPriceChartOpen(false)}
+        maxWidth="lg"
+        fullWidth
+      >
+        <DialogTitle>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="h6" fontWeight="bold">
+              Price vs Demand Analysis
+            </Typography>
+            <IconButton onClick={() => setPriceChartOpen(false)}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ height: 500, pt: 2 }}>
+            <Line data={priceVsDemandData} options={priceVsDemandOptions} />
+          </Box>
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };
