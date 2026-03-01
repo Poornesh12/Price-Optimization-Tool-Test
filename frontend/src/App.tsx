@@ -7,6 +7,8 @@ import theme from './theme';
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardLayout from './components/Layout/DashboardLayout';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
+import VerifyEmail from './pages/VerifyEmail';
 import Products from './pages/Products';
 import DemandForecast from './pages/DemandForecast';
 import PricingOptimization from './pages/PricingOptimization';
@@ -20,6 +22,8 @@ const App: React.FC = () => {
           <Routes>
             {/* Public Routes */}
             <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/verify-email/:token" element={<VerifyEmail />} />
 
             {/* Protected Routes */}
             <Route

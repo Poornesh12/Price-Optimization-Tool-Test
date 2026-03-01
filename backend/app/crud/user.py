@@ -33,8 +33,7 @@ class UserCRUD:
             full_name=user_data.full_name,
             hashed_password=hashed_password,
             role="user",
-            is_active=True,
-            is_verified=True
+            is_active=True
         )
         db.add(db_user)
         await db.commit()

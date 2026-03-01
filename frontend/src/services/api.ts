@@ -69,6 +69,18 @@ export const authAPI = {
     const response = await api.get('/api/auth/me');
     return response.data;
   },
+
+  verifyEmail: async (token: string) => {
+    const response = await api.get(`/api/auth/verify-email/${token}`);
+    return response.data;
+  },
+
+  resendVerification: async (email: string) => {
+    const response = await api.post('/api/auth/resend-verification', null, {
+      params: { email },
+    });
+    return response.data;
+  },
 };
 
 // Products API
