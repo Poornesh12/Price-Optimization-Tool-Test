@@ -2,7 +2,6 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from sqlalchemy.orm import declarative_base
 from app.config import settings
 
-# Convert postgresql:// to postgresql+asyncpg:// for async support
 ASYNC_DATABASE_URL = settings.DATABASE_URL
 
 # Create async database engine with connection pooling
